@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "node tools/dev-run.mjs dev node tools/dev.mjs",
+    "demo": "node tools/local-run.mjs",
     "dev:stop": "node tools/dev-stop.mjs",
     "check": "biome check . && nx run-many -t typecheck test --outputStyle=static",
     "lint": "biome check .",

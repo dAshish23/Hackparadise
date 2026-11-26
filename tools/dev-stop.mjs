@@ -5,6 +5,7 @@
  * is signalled only if its leader is alive with its cwd inside this worktree, so a recycled PID
  * is never hit. Processes in this worktree that were not recorded are listed, not stopped.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -18,6 +19,23 @@ const GRACE_MS = 55_000;
 if (process.argv.length > 2) {
   console.error("dev:stop takes no arguments: it stops this worktree's recorded processes.");
   process.exit(1);
+}
+
+const recorded = existsSync(pidsDir) ? readdirSync(pidsDir) : [];
+if (process.platform === "win32") {
+  for (const file of recorded) {
+    const path = resolve(pidsDir, file);
+    try {
+      const entry = JSON.parse(readFileSync(path, "utf8"));
+      execFileSync("taskkill", ["/T", "/F", "/PID", String(entry.pgid)], { stdio: "ignore" });
+      console.log(`stopped ${file} (pid ${entry.pgid})`);
+    } catch {
+      console.log(`skipped ${file}: not running here (entry removed)`);
+    }
+    rmSync(path, { force: true });
+  }
+  if (recorded.length === 0) console.log("no recorded dev processes");
+  process.exit(0);
 }
 
 const groupAlive = (pgid) => {
@@ -39,7 +57,6 @@ const inWorktree = (cwd) => cwd !== undefined && (cwd === root || cwd.startsWith
 
 const stale = [];
 const targets = [];
-const recorded = existsSync(pidsDir) ? readdirSync(pidsDir) : [];
 for (const file of recorded) {
   const path = resolve(pidsDir, file);
   let entry;

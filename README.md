@@ -77,7 +77,14 @@ scores and every method we tried: [training/plate-finetune](training/plate-finet
 
 ## Run it
 
-Install Node (the version in `.tool-versions`), pnpm and [uv](https://docs.astral.sh/uv/), then:
+**One-step local demo (no Docker or cloud keys required):**
+
+- **Windows:** double-click `run.bat` (or run `.\run.bat` in a terminal)
+- **macOS / Linux / any terminal:** `pnpm i && pnpm demo`
+
+This automatically creates a local `.env`, starts or installs a local PostgreSQL database, applies migrations, seeds the 3-sample Mouse OA demo cohort (3D meshes, Zarr volumes, and all 29 measurements), starts the API and web app, and opens `http://localhost:5173`.
+
+**Full development workflow (requires Node in `.tool-versions`, pnpm, and [uv](https://docs.astral.sh/uv/)):**
 
 ```bash
 pnpm i

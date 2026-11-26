@@ -12,6 +12,7 @@ dist/
 logs/
 tmp/
 temp/
+~$*
 
 # Lab data (OA6-1RK and friends) never goes in git
 .data/

@@ -129,8 +129,11 @@ const writeEnv = () => {
 };
 writeEnv();
 
-const migrate = spawnSync("pnpm", ["--filter", "@voluma/api", "db:migrate"], {
-  cwd: root,
+const tsxCli = createRequire(resolve(root, "apps/api/package.json")).resolve("tsx/cli");
+const viteCli = resolve(root, "apps/web/node_modules/vite/bin/vite.js");
+
+const migrate = spawnSync(process.execPath, [tsxCli, "src/migrate.ts"], {
+  cwd: resolve(root, "apps/api"),
   stdio: "inherit",
   env: { ...process.env, DATABASE_URL: databaseUrl.href },
 });
@@ -147,9 +150,9 @@ const children = [
   // tsx ignores node_modules: pnpm's shared hardlinks must not restart other worktrees.
   // Explicit includes also reload source that has not been imported yet, on Linux and macOS.
   spawn(
-    "node",
+    process.execPath,
     [
-      createRequire(resolve(root, "apps/api/package.json")).resolve("tsx/cli"),
+      tsxCli,
       "watch",
       "--clear-screen=false",
       "--include",
@@ -162,7 +165,7 @@ const children = [
     ],
     {
       cwd: resolve(root, "apps/api"),
-      stdio: "inherit",
+      stdio: ["ignore", "inherit", "inherit"],
       env: {
         ...process.env,
         DATABASE_URL: databaseUrl.href,
@@ -178,19 +181,15 @@ const children = [
       },
     },
   ),
-  spawn(
-    "pnpm",
-    ["--filter", "@voluma/web", "exec", "vite", "--port", String(webPort), "--strictPort"],
-    {
-      cwd: root,
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        VOLUMA_API_URL: env.apiUrl,
-        __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: new URL(appUrl).hostname,
-      },
+  spawn(process.execPath, [viteCli, "--port", String(webPort), "--strictPort"], {
+    cwd: resolve(root, "apps/web"),
+    stdio: ["ignore", "inherit", "inherit"],
+    env: {
+      ...process.env,
+      VOLUMA_API_URL: `http://127.0.0.1:${apiPort}`,
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: new URL(appUrl).hostname,
     },
-  ),
+  }),
 ];
 let tunnel;
 let stopping = false;

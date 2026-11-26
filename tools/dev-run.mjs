@@ -5,7 +5,7 @@
  * Signals sent to this wrapper are forwarded to the group; the entry is removed when the group
  * ends. An entry left by a killed wrapper is cleaned up by `dev:stop`.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { constants } from "node:os";
 import { resolve } from "node:path";
@@ -21,7 +21,8 @@ if (!label || !command) {
 const pidsDir = resolve(import.meta.dirname, "../.dev/pids");
 mkdirSync(pidsDir, { recursive: true });
 
-const child = spawn(command, args, { stdio: "inherit", detached: true });
+const win32 = process.platform === "win32";
+const child = spawn(command, args, { stdio: "inherit", detached: !win32 });
 const entry = resolve(pidsDir, `${label}.${child.pid}`);
 writeFileSync(entry, `${JSON.stringify({ pgid: child.pid, identity: identity(child.pid) })}\n`);
 
@@ -34,17 +35,20 @@ child.on("error", (error) => {
   process.exit(2);
 });
 child.on("exit", async (code, signal) => {
-  // The leader can exit before its children (dev.mjs gives them 500 ms): keep the entry, and
-  // end what is left, until the group is empty.
-  for (let waited = 0; groupAlive(); waited += 100) {
-    if (waited === 0) signalGroup("SIGTERM");
-    if (waited === 5000) signalGroup("SIGKILL");
-    await delay(100);
+  if (!win32) {
+    // The leader can exit before its children (dev.mjs gives them 500 ms): keep the entry, and
+    // end what is left, until the group is empty.
+    for (let waited = 0; groupAlive(); waited += 100) {
+      if (waited === 0) signalGroup("SIGTERM");
+      if (waited === 5000) signalGroup("SIGKILL");
+      await delay(100);
+    }
   }
   rmSync(entry, { force: true });
   process.exit(code ?? 128 + constants.signals[signal]);
 });
 function groupAlive() {
+  if (win32) return child.exitCode === null && child.signalCode === null;
   try {
     process.kill(-child.pid, 0);
     return true;
@@ -53,6 +57,12 @@ function groupAlive() {
   }
 }
 function signalGroup(signal) {
+  if (win32) {
+    try {
+      execFileSync("taskkill", ["/T", "/F", "/PID", String(child.pid)], { stdio: "ignore" });
+    } catch {}
+    return;
+  }
   try {
     process.kill(-child.pid, signal);
   } catch {}
