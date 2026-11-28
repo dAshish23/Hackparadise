@@ -8,6 +8,8 @@ import type { ObjectStore } from "@voluma/object-store";
 import { Hono } from "hono";
 import type { AppEnv } from "../../domain";
 import type { RunMessages, RunRecords } from "../../ports";
+import type { Explainer } from "./explain";
+import { explainRoutes } from "./explain";
 import { runRoutes } from "./runs";
 
 export type ReviewDeps = {
@@ -16,10 +18,13 @@ export type ReviewDeps = {
   messages: RunMessages;
   /** Null without R2 or a storage directory: run files are 503s. */
   store: ObjectStore | null;
+  /** Turns a measurement into a plain-language explanation (Gemini, or a keyless stand-in). */
+  explain: Explainer;
 };
 
 export function createReview(deps: ReviewDeps) {
   const app = new Hono<AppEnv>();
   app.route("/", runRoutes(deps));
+  app.route("/", explainRoutes(deps.explain));
   return app;
 }

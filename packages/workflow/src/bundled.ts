@@ -27,6 +27,14 @@ export const catalog = {
     name: "Mouse OA knee",
     description: "Measures the proximal tibia, the distal femur and the knee's bone structures.",
   },
+  // Preview: the same pipeline for a rat knee. Listed on Workflows; not yet startable (no skills).
+  "workflows/rat-oa": {
+    id: "rat-oa",
+    path: "workflows/rat-oa",
+    name: "Rat OA knee (preview)",
+    description:
+      "Preview of the rat-knee method: proximal tibial trabecular bone from micro-CT. Not yet startable.",
+  },
 } satisfies Record<string, BundledWorkflow>;
 
 /** The catalog entry for a request's `workflowId`, or undefined for an id the catalog lacks. */

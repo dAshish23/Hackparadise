@@ -20,6 +20,11 @@ import {
 import { logoutResponseSchema, type Me, meResponseSchema } from "@voluma/contracts/auth";
 import { type RunEvent, runEventSchema } from "@voluma/contracts/events";
 import {
+  type ExplainRequest,
+  explainRequestSchema,
+  explainResponseSchema,
+} from "@voluma/contracts/explain";
+import {
   type AnswerApprovalRequest,
   answerApprovalRequestSchema,
   answerApprovalResponseSchema,
@@ -288,6 +293,15 @@ export async function saveView(runId: string, body: SaveViewRequest): Promise<vo
       body: saveViewRequestSchema.parse(body),
     }),
   );
+}
+
+/** Asks Gemini (server-side) for a plain-language explanation of one measurement. */
+export async function explainMeasurement(body: ExplainRequest): Promise<string> {
+  const { text } = await read(
+    explainResponseSchema,
+    await request("/review/explain", { method: "POST", body: explainRequestSchema.parse(body) }),
+  );
+  return text;
 }
 
 /**

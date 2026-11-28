@@ -1,5 +1,5 @@
 /**
- * Operator script: seeds a complete local \$0 hackathon demo study (`Mouse OA Knee Cohort — Demo`)
+ * Operator script: seeds a complete local \$0 hackathon demo study (`Mouse OA Knee Cohort — AIIMS Demo`)
  * with 3 completed runs (Control, Vehicle OA, OA + Treatment), synthetic 3D micro-CT Zarr volumes,
  * smooth bone/ROI triangle meshes, all 29 mouse-OA measurements, To-Check items, and agent logs.
  *
@@ -45,7 +45,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
 const WORKFLOW_PATH = "workflows/mouse-oa";
 const STUDY_ID = "study-demo-mouse-oa";
-const STUDY_NAME = "Mouse OA Knee Cohort — Demo";
+const STUDY_NAME = "Mouse OA Knee Cohort — AIIMS Demo";
 
 const { values } = parseArgs({ options: { remote: { type: "boolean" } } });
 
@@ -107,8 +107,8 @@ const SAMPLES: readonly SampleSpec[] = [
   {
     runId: "demo-run-oa6-1rk",
     inputId: "demo-input-oa6-1rk",
-    subject: "OA6-1RK",
-    inputName: "OA6-1RK (Control)",
+    subject: "AIIMS-OA-001-RK",
+    inputName: "AIIMS-OA-001-RK (Control)",
     group: "Control",
     knee: "right",
     variant: "control",
@@ -117,8 +117,8 @@ const SAMPLES: readonly SampleSpec[] = [
   {
     runId: "demo-run-oa7-1l",
     inputId: "demo-input-oa7-1l",
-    subject: "OA7-1L",
-    inputName: "OA7-1L (Vehicle OA)",
+    subject: "AIIMS-OA-002-L",
+    inputName: "AIIMS-OA-002-L (Vehicle OA)",
     group: "OA (Vehicle)",
     knee: "left",
     variant: "oa",
@@ -127,8 +127,8 @@ const SAMPLES: readonly SampleSpec[] = [
   {
     runId: "demo-run-oa8-19l",
     inputId: "demo-input-oa8-19l",
-    subject: "OA8-19L",
-    inputName: "OA8-19L (Treatment)",
+    subject: "AIIMS-OA-003-L",
+    inputName: "AIIMS-OA-003-L (Treatment)",
     group: "OA + Treatment",
     knee: "left",
     variant: "treated",
@@ -870,7 +870,10 @@ async function seedDatabase(
             name: sample.inputName,
             status: "ready",
           })
-          .onConflictDoNothing();
+          .onConflictDoUpdate({
+            target: inputs.id,
+            set: { name: sample.inputName },
+          });
 
         await tx.insert(studyMembers).values({
           studyId: STUDY_ID,
