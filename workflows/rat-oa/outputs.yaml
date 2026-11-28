@@ -1,0 +1,62 @@
+# Preview workflow: rat knee osteoarthritis. A trimmed stub that shows Voluma extends beyond the
+# mouse-OA method — rat models are common in Indian labs because they are cheaper to house. It
+# declares a handful of outputs so the Workflows page can list it; the skills and agent scripts
+# that would run it are not built yet, so it is not offered on the New study screen.
+
+- id: scan
+  kind: base
+  name: Scan
+  summary: "The micro-CT scan of the rat knee, with the holder and debris removed."
+  description: the cleaned rat-knee micro-CT volume in Hounsfield units
+  planes: { XY: axial, XZ: sagittal, YZ: coronal }
+
+- id: bone-labels
+  kind: overlay
+  name: Bone labels
+  summary: "The segmentation: each bone of the rat knee, with its own label."
+  description: the label map on the scan grid; the bones below are values in it
+  base: scan
+  shape: labels
+
+- id: tibia
+  kind: overlay
+  name: Tibia
+  summary: "The tibia, as segmented from the scan."
+  base: scan
+  label: { of: bone-labels, value: 1 }
+
+- id: femur
+  kind: overlay
+  name: Femur
+  summary: "The femur, as segmented from the scan."
+  base: scan
+  label: { of: bone-labels, value: 2 }
+
+- id: roi-metaphyseal
+  kind: overlay
+  name: Metaphyseal ROI
+  summary: "A band of trabecular bone in the proximal tibial metaphysis, below the growth plate."
+  description: the voxels the trabecular measurements below are taken on
+  base: scan
+  shape: mask
+
+- id: metaphyseal-bv-tv
+  kind: value
+  name: BV/TV, proximal tibial trabeculae
+  summary: "Bone volume fraction of the metaphyseal trabecular bone (preview, not yet validated)."
+  section: Proximal tibial trabeculae
+  description: bone volume over total volume in the metaphyseal ROI
+  unit: "%"
+  "on": [roi-metaphyseal]
+  headline: true
+  provisional: true
+
+- id: metaphyseal-tb-th
+  kind: value
+  name: Tb.Th, proximal tibial trabeculae
+  summary: "Mean trabecular thickness in the metaphyseal ROI (preview, not yet validated)."
+  section: Proximal tibial trabeculae
+  description: mean trabecular thickness in the metaphyseal ROI
+  unit: mm
+  "on": [roi-metaphyseal]
+  provisional: true

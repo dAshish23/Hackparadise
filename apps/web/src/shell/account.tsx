@@ -10,7 +10,16 @@ import { signIn, signOut } from "@voluma/api-client";
 import { userSettingsQuery, useUpdateUserSettings } from "@voluma/api-client/query";
 import type { Me } from "@voluma/contracts/auth";
 import { KeysForm } from "@voluma/run-view";
-import { Button, Popover, RailButton, SegmentedControl, volumaMarkUrl } from "@voluma/ui";
+import {
+  Button,
+  getLang,
+  type Lang,
+  Popover,
+  RailButton,
+  SegmentedControl,
+  setLang,
+  volumaMarkUrl,
+} from "@voluma/ui";
 import { CircleUserRound, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -60,7 +69,17 @@ export function SettingsMenu({ me }: { me: Me }) {
       onOpenChange={setOpen}
       trigger={<RailButton label="Settings" icon={<Settings />} />}
     >
-      <p className="m-0 mb-1.5 text-muted-foreground text-sm">Theme</p>
+      <p className="m-0 mb-1.5 text-muted-foreground text-sm">Language</p>
+      <SegmentedControl
+        label="Language"
+        value={getLang()}
+        onValueChange={(lang: Lang) => setLang(lang)}
+        options={[
+          { value: "en", label: "English" },
+          { value: "hi", label: "हिंदी" },
+        ]}
+      />
+      <p className="m-0 mt-4 mb-1.5 text-muted-foreground text-sm">Theme</p>
       {settings.data ? (
         <SegmentedControl
           label="Theme"

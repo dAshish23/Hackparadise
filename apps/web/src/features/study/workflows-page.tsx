@@ -6,7 +6,7 @@ import { Box, Count, PageHead } from "@voluma/ui";
 import { workflowById } from "@voluma/workflow/bundled";
 import { MeasurementList, measurementsOf } from "./workflow-measurements";
 
-const WORKFLOWS = [workflowById("mouse-oa")].filter((w) => w !== undefined);
+const WORKFLOWS = [workflowById("mouse-oa"), workflowById("rat-oa")].filter((w) => w !== undefined);
 
 export function WorkflowsPage() {
   return (

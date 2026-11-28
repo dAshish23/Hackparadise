@@ -9,9 +9,11 @@
 import { type OutputCatalog, outputCatalogSchema } from "@voluma/contracts/output-catalog";
 import { parse } from "yaml";
 import mouseOa from "../../../workflows/mouse-oa/outputs.yaml?raw";
+import ratOa from "../../../workflows/rat-oa/outputs.yaml?raw";
 
 const catalogs: Record<string, OutputCatalog> = {
   "workflows/mouse-oa": outputCatalogSchema.parse(parse(mouseOa)),
+  "workflows/rat-oa": outputCatalogSchema.parse(parse(ratOa)),
 };
 
 /** The catalog of a run's pinned workflow path; empty for a workflow with none bundled. */

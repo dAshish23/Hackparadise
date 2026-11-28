@@ -102,4 +102,4 @@ export {
 } from "./strip-plot";
 export { Thumbnail, type ThumbnailProps } from "./thumbnail";
 export { Tooltip, type TooltipProps } from "./tooltip";
-export { INPUT_WORD } from "./words";
+export { getLang, INPUT_WORD, type Lang, setLang } from "./words";

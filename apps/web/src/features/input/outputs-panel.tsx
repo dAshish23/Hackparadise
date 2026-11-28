@@ -13,6 +13,8 @@
  *
  * Data: `outputsReview` (`@voluma/run-view`); review.md "Panels and views".
  */
+import { useMutation } from "@tanstack/react-query";
+import { explainMeasurement } from "@voluma/api-client";
 import type { RunEvent } from "@voluma/contracts/events";
 import type { LinkRole } from "@voluma/contracts/output-catalog";
 import {
@@ -25,7 +27,7 @@ import {
   rowStatus,
   type TrailRow,
 } from "@voluma/run-view";
-import { cx, EmptyState, StatusGlyph } from "@voluma/ui";
+import { Button, cx, EmptyState, StatusGlyph } from "@voluma/ui";
 import { ChevronRight } from "lucide-react";
 import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { type Accepting, Items, Report, VersionLine } from "./version-report";
@@ -296,6 +298,43 @@ function OutputLine({
   );
 }
 
+/** "Explain with Gemini": turns the selected measurement into a plain-language note, in the UI language. */
+function ExplainMeasurement({ row }: { row: OutputRow }) {
+  const [text, setText] = useState<string>();
+  const explain = useMutation({
+    mutationFn: () =>
+      explainMeasurement({
+        name: row.name,
+        value: row.value?.text ?? "",
+        unit: row.value?.unit ?? "",
+        description: row.description,
+        lang: "en",
+      }),
+    onSuccess: setText,
+  });
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+      <Button
+        size="sm"
+        variant="secondary"
+        className="justify-self-start"
+        disabled={explain.isPending}
+        onClick={() => explain.mutate()}
+      >
+        {explain.isPending ? "Asking Gemini…" : text ? "Ask Gemini again" : "Explain with Gemini"}
+      </Button>
+      {explain.isError && (
+        <p role="alert" className="m-0 text-destructive text-xs">
+          Couldn't reach the server. Try again.
+        </p>
+      )}
+      {text && (
+        <p className="m-0 rounded-md bg-card p-2 text-sm inset-ring inset-ring-border">{text}</p>
+      )}
+    </div>
+  );
+}
+
 const ROLE_ORDER: LinkRole[] = ["on", "context", "input", "base"];
 
 /** The selection: what it is, its version and report, what to check, and what it is based on. */
@@ -330,6 +369,7 @@ function Details({ row, ...props }: FinalOutputsProps & { row: OutputRow }) {
         </div>
         {row.description && <p className="m-0 text-muted-foreground text-sm">{row.description}</p>}
       </div>
+      {row.value && <ExplainMeasurement row={row} />}
       {latest ? (
         <VersionLine v={latest}>
           <button

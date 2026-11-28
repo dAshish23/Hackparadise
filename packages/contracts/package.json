@@ -32,7 +32,8 @@
     "./agent-events": "./src/agent-events.ts",
     "./agents": "./src/agents.ts",
     "./output-fold": "./src/output-fold.ts",
-    "./output-files": "./src/output-files.ts"
+    "./output-files": "./src/output-files.ts",
+    "./explain": "./src/explain.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -35,6 +35,7 @@ import { HTTPException } from "hono/http-exception";
 import postgres from "postgres";
 import { createAuth } from "./auth";
 import { createReview } from "./domains/review";
+import { geminiExplainer, noKeyExplainer } from "./domains/review/explain";
 import { createRun } from "./domains/run";
 import { type Limits, mayUseVolumaKey } from "./domains/run/admission";
 import { createNotifier } from "./domains/run/notifier";
@@ -226,12 +227,14 @@ app.route(
     shutdown: draining.signal,
   }),
 );
+const geminiKey = process.env.GEMINI_API_KEY;
 app.route(
   "/api/review",
   createReview({
     runs: runRecords,
     messages: { check: queue.checkMessage, send: queue.sendMessage, answer: queue.answerApproval },
     store,
+    explain: geminiKey ? geminiExplainer(geminiKey) : noKeyExplainer,
   }),
 );
 

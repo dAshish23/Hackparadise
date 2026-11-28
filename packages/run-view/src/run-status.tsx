@@ -13,13 +13,20 @@ import type { Status } from "@voluma/ui";
 /** "1 run", "3 runs"; `many` for an irregular plural. */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** Approx USD->INR for display only (hackathon demo). Update if you want live rates. */
+const USD_TO_INR = 83.5;
+
 /**
- * US dollars: cents; a tenth of a cent under a dollar, so a short run doesn't read $0.00; a
- * hundredth of a cent under a cent, so one cached reply doesn't read $0.000. None is $0.
+ * US dollars alongside approximate INR: cents; a tenth of a cent under a dollar, so a short run
+ * doesn't read $0.00; a hundredth of a cent under a cent, so one cached reply doesn't read
+ * $0.000. None is $0 (₹0).
  */
 export function formatUsd(usd: number): string {
-  if (usd === 0) return "$0";
-  return `$${usd.toFixed(usd < 0.01 ? 4 : usd < 1 ? 3 : 2)}`;
+  if (usd === 0) return "$0 (₹0)";
+  const usdStr = `$${usd.toFixed(usd < 0.01 ? 4 : usd < 1 ? 3 : 2)}`;
+  const inr = usd * USD_TO_INR;
+  const inrStr = inr < 1 ? inr.toFixed(2) : inr.toFixed(0);
+  return `${usdStr} (~₹${inrStr})`;
 }
 
 /**

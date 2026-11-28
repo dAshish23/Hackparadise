@@ -5,17 +5,25 @@ researcher picks a workflow, adds a scan, and AI agents segment the bones, place
 measure, and check their own work. The researcher reviews each result in 3D beside the evidence it rests on,
 and corrects it by talking to the AI.
 
+Voluma puts this method in any browser, so a lab that cannot afford commercial micro-CT software
+can run it on a laptop — the aim is to make validated bone measurement accessible to Indian
+research labs, not just well-funded centres.
+
 The first workflow measures mouse knee osteoarthritis, for the lab of Dr. Zhenqiang Yao at the University of
-Rochester Medical Center.
+Rochester Medical Center. The same pipeline is designed to extend to Indian labs (e.g. AIIMS Orthopaedics,
+IIT Bombay Biomedical Engineering) running the same mouse and rat OA models under ICMR/DBT programmes.
 
 ## The problem
 
 Osteoarthritis affected 595 million people in 2020, 7.6% of the world's population, and is projected to reach
 nearly 1 billion by 2050; the knee is the most common site ([GBD 2021, *Lancet Rheumatology*
-2023](https://www.thelancet.com/journals/lanrhe/article/PIIS2665-9913(23)00163-7/fulltext)). In the US it
-accounted for $80 billion in health spending in 2016 ([Dieleman et al., *JAMA*
-2020](https://jamanetwork.com/journals/jama/fullarticle/2762309)). There is no approved drug that slows the
-disease ([Oo et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8273751/)).
+2023](https://www.thelancet.com/journals/lanrhe/article/PIIS2665-9913(23)00163-7/fulltext)).
+
+In India the burden is among the highest in the world: knee osteoarthritis affects an
+estimated 60+ million people, and arthritis overall affects around 180 million (ICMR). Indian
+public research labs analyse these changes with commercial software such as Amira, which costs
+roughly Rs 5-8 lakh per seat each year — out of reach for most ICMR- and DBT-funded labs. There
+is still no approved drug that slows the disease ([Oo et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8273751/)).
 
 Candidate drugs and mechanisms are tested first in mouse models, and micro-CT is how labs measure what the
 disease does to bone: osteophytes, the subchondral plate, trabecular bone. Scanning is fast. The analysis is
